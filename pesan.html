@@ -208,7 +208,11 @@
 
           <div class="mb-3">
             <label for="fTanggal" class="form-label fw-semibold">Tanggal Ambil / Kirim</label>
-            <input type="date" id="fTanggal" class="form-control" required />
+            <div class="input-group">
+              <span class="input-group-text bg-white" style="border-color: var(--border); cursor: pointer" onclick="document.getElementById('fTanggal').showPicker?.() || document.getElementById('fTanggal').focus()">📅</span>
+              <input type="date" id="fTanggal" class="form-control" required />
+            </div>
+            <div id="tglError" class="text-danger small mt-1 hidden">Tanggal tidak boleh yang sudah lewat ya!</div>
           </div>
 
           <div class="mb-3">
@@ -612,9 +616,21 @@
       document.getElementById("mUkuran").addEventListener("change", hitungTotal);
       updateFormView();
       renderCart();
+      const fTanggal = document.getElementById("fTanggal");
+      const tglError = document.getElementById("tglError");
       const today = new Date();
       today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
-      document.getElementById("fTanggal").min = today.toISOString().split("T")[0];
+      const minDate = today.toISOString().split("T")[0];
+      fTanggal.min = minDate;
+
+      fTanggal.addEventListener("change", () => {
+        if (fTanggal.value && fTanggal.value < minDate) {
+          fTanggal.value = "";
+          tglError.classList.remove("hidden");
+        } else {
+          tglError.classList.add("hidden");
+        }
+      });
 
       document.getElementById("orderForm").addEventListener("submit", async (e) => {
         e.preventDefault();
