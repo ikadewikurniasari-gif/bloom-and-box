@@ -440,6 +440,8 @@
           hitungTotal();
           return;
         }
+        const btnClear = document.getElementById("btnClearCart");
+        btnClear.classList.toggle("hidden", cart.length <= 1);
         box.classList.remove("hidden");
         list.innerHTML = cart
           .map(
