@@ -692,17 +692,18 @@
         }
 
         const addonRow = document.getElementById("labelAddon").parentElement;
+        addonRow.classList.remove("hidden"); // selalu tampil
+
         if (cart.length > 0) {
           const totalCart = cart.reduce((sum, item) => sum + item.subtotal, 0);
           document.getElementById("labelBase").textContent = `Total ${cart.length} Produk di Keranjang`;
           document.getElementById("hBase").textContent = rupiah(totalCart);
-          addonRow.classList.add("hidden");
-          document.getElementById("hTotal").textContent = rupiah(totalCart);
+          document.getElementById("labelAddon").textContent = "Biaya Tambahan";
+          document.getElementById("hAddon").textContent = rupiah(extra); // ikut ngitung add-on/bunga yg lagi dipilih
+          document.getElementById("hTotal").textContent = rupiah(totalCart + extra);
           return;
         }
 
-        // Kalau keranjang kosong, kembalikan label normal sesuai produk yang dipilih
-        addonRow.classList.remove("hidden");
         document.getElementById("labelBase").textContent = p.customFlower ? "Jasa Rangkai & Wrapping" : "Harga Paket / Base";
         document.getElementById("labelAddon").textContent = p.customFlower ? "Total Bunga Pilihan" : "Total Add-On";
         document.getElementById("hBase").textContent = rupiah(base);
