@@ -748,6 +748,12 @@
         const total = rupiah(totalAngka);
         const hasJasaRangkai = itemsToOrder.some((i) => i.jasaRangkai);
 
+        const cleanWa = noWa.replace(/\D/g, ""); // ambil angkanya saja
+        if (!/^08\d{8,12}$/.test(cleanWa)) {
+          alert("Nomor WhatsApp tidak valid. Harus diawali 08 (contoh: 081234567890).");
+          return;
+        }
+
         const jenisProdukText = itemsToOrder.map((i, idx) => `${idx + 1}. ${i.nama}${(i.qty || 1) > 1 ? ` (${i.qty}x)` : ""}`).join("\n");
         const detailText = itemsToOrder.map((i) => `${i.nama}${(i.qty || 1) > 1 ? ` (${i.qty}x)` : ""}:\n- ${i.detail}`).join("\n\n");
         const addonText =
@@ -759,7 +765,7 @@
         const payload = {
           order_no: orderNo,
           nama: nama,
-          no_wa: noWa,
+          no_wa: "'" + cleanWa, // 2. Ubah baris ini (pakai tanda petik satu + cleanWa)
           jenis_produk: jenisProdukText,
           ukuran_paket: detailText,
           add_on: addonText,
