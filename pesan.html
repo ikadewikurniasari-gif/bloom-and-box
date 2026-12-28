@@ -272,9 +272,6 @@
             <a href="https://wa.me/6285876089254" target="_blank" aria-label="WhatsApp" class="btn btn-outline-light rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 40px; height: 40px">
               <i class="bi bi-whatsapp"></i>
             </a>
-            <a href="https://www.tiktok.com/" target="_blank" aria-label="TikTok" class="btn btn-outline-light rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 40px; height: 40px">
-              <i class="bi bi-tiktok"></i>
-            </a>
           </div>
 
           <div class="col-md-4 text-center text-md-end">
@@ -474,23 +471,81 @@
         const btnClear = document.getElementById("btnClearCart");
         btnClear.classList.toggle("hidden", cart.length <= 1);
         box.classList.remove("hidden");
+
         list.innerHTML = cart
-          .map(
-            (item, idx) => `
-          <div class="d-flex justify-content-between align-items-start border-bottom pb-2 mb-2">
-            <div>
-              <strong>${idx + 1}. ${item.nama}${(item.qty || 1) > 1 ? ` (${item.qty}x)` : ""}</strong>
-              <div class="text-muted" style="font-size:11px;">${item.detail}${item.addons.length ? ` | Add-on: ${item.addons.join(", ")}` : ""}</div>
-            </div>
-            <div class="text-end ms-2 text-nowrap">
-              <div class="fw-bold" style="color: var(--primary-dark);">${rupiah(item.subtotal)}</div>
-              <button type="button" class="btn btn-sm btn-link text-danger p-0" style="font-size:11px;" onclick="hapusCart(${idx})">Hapus</button>
-            </div>
-          </div>
-        `,
-          )
+          .map((item, idx) => {
+            const p = produkList.find((x) => x.nama === item.nama);
+            const qty = item.qty || 1;
+            const addonText = item.addons && item.addons.length ? ` | Add-on: ${item.addons.join(", ")}` : "";
+
+            let ukuranHtml = `<div class="text-muted" style="font-size:11px;">${item.detail}${addonText}</div>`;
+            if (p && p.ukuran) {
+              const options = p.ukuran
+                .map((u) => {
+                  const selected = item.detail === u.label ? "selected" : "";
+                  return `<option value="${u.label}" data-harga="${u.harga}" ${selected}>${u.label}</option>`;
+                })
+                .join("");
+              ukuranHtml = `
+                <select class="form-select form-select-sm mt-1 mb-1" style="font-size:11px; max-width: 240px;" onchange="ubahUkuranCart(${idx}, this)">
+                  ${options}
+                </select>
+                ${addonText ? `<div class="text-muted" style="font-size:11px;">${addonText.replace(" | ", "")}</div>` : ""}
+              `;
+            }
+
+            return `
+              <div class="d-flex justify-content-between align-items-start border-bottom pb-2 mb-2 gap-2">
+                <div class="flex-grow-1">
+                  <strong>${idx + 1}. ${item.nama}</strong>
+                  ${ukuranHtml}
+                  <div class="d-flex align-items-center gap-2 mt-1">
+                    <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size:12px;" onclick="ubahQtyCart(${idx}, -1)">−</button>
+                    <span class="fw-bold small">${qty}</span>
+                    <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size:12px;" onclick="ubahQtyCart(${idx}, 1)">+</button>
+                    <button type="button" class="btn btn-sm btn-link text-danger p-0 ms-2" style="font-size:11px;" onclick="hapusCart(${idx})">Hapus</button>
+                  </div>
+                </div>
+                <div class="text-end text-nowrap">
+                  <div class="fw-bold" style="color: var(--primary-dark);">${rupiah(item.subtotal)}</div>
+                </div>
+              </div>
+            `;
+          })
           .join("");
         hitungTotal();
+      }
+
+      function ubahQtyCart(idx, delta) {
+        const item = cart[idx];
+        const qtyBaru = (item.qty || 1) + delta;
+        if (qtyBaru < 1) {
+          hapusCart(idx);
+          return;
+        }
+        const hargaSatuan = item.hargaSatuan || item.subtotal / (item.qty || 1);
+        item.qty = qtyBaru;
+        item.hargaSatuan = hargaSatuan;
+        item.subtotal = hargaSatuan * qtyBaru;
+        renderCart();
+      }
+
+      function ubahUkuranCart(idx, selectEl) {
+        const item = cart[idx];
+        const p = produkList.find((x) => x.nama === item.nama);
+        if (!p || !p.ukuran) return;
+
+        const ukuranBaru = p.ukuran.find((u) => u.label === selectEl.value);
+        if (!ukuranBaru) return;
+
+        const hargaLamaBase = (p.ukuran.find((u) => u.label === item.detail) || {}).harga || 0;
+        const hargaAddon = Math.max(0, (item.hargaSatuan || item.subtotal / (item.qty || 1)) - hargaLamaBase);
+
+        item.detail = ukuranBaru.label;
+        item.hargaSatuan = ukuranBaru.harga + hargaAddon;
+        item.subtotal = item.hargaSatuan * (item.qty || 1);
+        renderCart();
+        showCartToast(`✏️ Ukuran ${item.nama} diubah`);
       }
 
       function hapusCart(idx) {
@@ -698,7 +753,7 @@
           jenis_produk: jenisProdukText,
           ukuran_paket: detailText,
           add_on: addonText,
-          catatan_custom: `Ucapan: ${ucapan}\nCatatan: ${catatan}`,
+          catatan_custom: `No. Pesanan: ${orderNo}\nUcapan: ${ucapan}\nCatatan: ${catatan}`,
           tanggal_ambil: tanggal,
           total_harga: total,
         };
