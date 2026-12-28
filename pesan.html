@@ -196,15 +196,10 @@
             <div id="cartItems" class="small"></div>
           </div>
 
-          <div class="row g-3 mb-3">
-            <div class="col-md-6">
-              <label for="fNama" class="form-label fw-semibold">Nama Pemesan</label>
-              <input type="text" id="fNama" class="form-control" placeholder="Contoh: Rina" minlength="2" oninput="this.value = this.value.replace(/[^a-zA-Z\s'.-]/g, '')" required />
-            </div>
-            <div class="col-md-6">
-              <label for="fWa" class="form-label fw-semibold">No. WhatsApp</label>
-              <input type="tel" id="fWa" class="form-control" placeholder="081234567890" inputmode="numeric" pattern="[0-9]{10,13}" minlength="10" maxlength="13" oninput="this.value = this.value.replace(/[^0-9]/g, '')" required />
-            </div>
+          <div class="col-md-6">
+            <label for="fWa" class="form-label fw-semibold">No. WhatsApp</label>
+            <input type="tel" id="fWa" class="form-control" placeholder="081234567890" inputmode="numeric" pattern="[0-9]{10,13}" minlength="10" maxlength="13" oninput="this.value = this.value.replace(/[^0-9]/g, '')" required />
+            <div id="waError" class="text-danger small mt-1 d-none">⚠️ Nomor WhatsApp harus diawali 08 (contoh: 081234567890).</div>
           </div>
 
           <div class="mb-3">
@@ -304,6 +299,20 @@
           badge.textContent = cart.length;
         }
       }
+
+      const waInput = document.getElementById("fWa");
+      const waError = document.getElementById("waError");
+
+      waInput.addEventListener("input", () => {
+        const clean = waInput.value;
+        if (clean.length > 0 && !clean.startsWith("0")) {
+          waError.classList.remove("d-none");
+        } else if (clean.length >= 2 && !clean.startsWith("08")) {
+          waError.classList.remove("d-none");
+        } else {
+          waError.classList.add("d-none");
+        }
+      });
 
       function showCartToast(pesan) {
         const msgEl = document.getElementById("cartToastMsg");
